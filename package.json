@@ -1,0 +1,9 @@
+{
+  "name": "pickletown",
+  "version": "1.0.0",
+  "description": "Pickletown: keyboard pickleball with 1v1 online rooms",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "dependencies": { "ws": "^8.18.0" },
+  "engines": { "node": ">=18" }
+}
