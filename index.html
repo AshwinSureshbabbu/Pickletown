@@ -18,6 +18,18 @@ body{background:var(--bg);color:var(--ice);font:15px/1.5 var(--font-body);
 h1,h2,h3,p{margin:0}
 button{font:inherit;color:inherit}
 .wrap{max-width:980px;margin:0 auto;display:grid;gap:16px}
+#adv-info{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:#071027}
+#adv-info div{display:grid;gap:4px}#adv-info small{color:#8fa6cf}
+#adv-map{position:relative;height:min(62vh,560px);overflow-y:auto;border:1px solid var(--line);border-radius:10px;background:#040918}
+#adv-map>svg{position:absolute;left:0;top:0;width:100%}
+#adv-map path{fill:none;stroke:#1d3f86;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 9}
+.advn{position:absolute;transform:translate(-50%,-50%);width:50px;height:50px;border-radius:50%;border:2px solid var(--blue);background:#0a1a44;color:#e8f1ff;font:700 17px/1 var(--font-body,sans-serif);cursor:pointer;padding:0}
+.advn i{position:absolute;left:50%;top:100%;transform:translateX(-50%);font-style:normal;font-size:11px;color:#ffd24a;white-space:nowrap}
+.advn.done{background:var(--blue);color:#02040a}
+.advn.cur{box-shadow:0 0 0 4px rgba(47,125,255,.35),0 0 22px rgba(47,125,255,.8);animation:advp 1.4s ease-in-out infinite}
+.advn.lock{opacity:.35;cursor:not-allowed}
+.advn.boss{width:64px;height:64px;border-radius:14px;font-size:20px}
+@keyframes advp{50%{transform:translate(-50%,-50%) scale(1.1)}}
 .screen{display:grid;gap:22px;background:linear-gradient(180deg,var(--panel),#040918);border:1px solid var(--line);border-radius:12px;padding:clamp(16px,4vw,32px)}
 .eyebrow{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--blue-hi)}
 .mus{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);right:max(12px,env(safe-area-inset-right,0px));z-index:20;display:flex;align-items:center;gap:9px;background:rgba(4,9,24,.86);color:var(--blue);border:1px solid var(--line);border-radius:999px;padding:8px 14px 8px 12px;font:700 11px/1 var(--font-body,sans-serif);letter-spacing:.12em;text-transform:uppercase;cursor:pointer;backdrop-filter:blur(6px)}
@@ -218,6 +230,7 @@ kbd{font-family:ui-monospace,Menlo,Consolas,monospace;background:#030816;border:
         <button class="mode" id="m-singles" aria-pressed="true"><b>Singles</b><small>You against one bot on the full court.</small></button>
         <button class="mode" id="m-doubles" aria-pressed="false"><b>Doubles</b><small>You and a bot partner against two bots.</small></button>
       </div>
+      <button class="btn ghost" id="b-adv" style="width:100%;border-color:var(--blue);color:var(--blue)">Adventure · 100 levels</button>
       <h3>Bot skill</h3>
       <div class="seg wide" id="seg-skill"><button data-v="beginner">Beginner</button><button data-v="rookie">Rookie</button><button data-v="club">Club</button><button data-v="advanced">Advanced</button><button data-v="pro">Pro</button><button data-v="legend">Legend</button></div>
       <p class="note" id="skill-hint"></p>
@@ -266,6 +279,13 @@ kbd{font-family:ui-monospace,Menlo,Consolas,monospace;background:#030816;border:
   <div class="row"><button class="btn ghost" id="bp-wasd">Move with WASD</button><button class="btn ghost" id="bp-arrows">Move with arrows</button><button class="btn ghost" id="bp-reset">Reset all</button></div>
   <div class="binds" id="binds"></div>
   <div class="row"><button class="btn" id="ct-back">Done</button></div>
+</section>
+
+<section id="scr-adv" class="screen" hidden>
+  <div><p class="eyebrow">Adventure</p><h2>100 levels</h2><p class="note">Win to open the next level. The ball gets faster, the bots sharper and the weather meaner as you climb.</p></div>
+  <div id="adv-info"></div>
+  <div id="adv-map"></div>
+  <div class="row"><button class="btn ghost" id="adv-back">Back</button></div>
 </section>
 
 <section id="scr-help" class="screen" hidden>
@@ -339,7 +359,7 @@ const store={
 };
 
 /* ---------- court constants (feet). u = across (0..20), v = along (0..44), net at v=22 ---------- */
-const W=20,L=44,NET=22,KIT=7,GRAV=30,REACH=3.4,SPD=13;
+const W=20,L=44,NET=22,KIT=7,GRAV=30,REACH=3.4,HREACH=4.4,SPD=13;
 const netH=u=>2.83+0.17*Math.min(1,Math.abs(u-10)/10);
 const depth=(team,v)=>team===0?v:L-v;          // feet from that team's own baseline
 const sideV=(team,d)=>team===0?d:L-d;
@@ -439,7 +459,7 @@ const cfg=Object.assign({mode:'singles',skill:'club',target:11,muted:false,camer
 /* offline progression: Beginner + Rookie start open; beating a level opens the next one */
 const LEVELS=['beginner','rookie','club','advanced','pro','legend'];
 const LEVEL_NAMES={beginner:'Beginner',rookie:'Rookie',club:'Club',advanced:'Advanced',pro:'Pro',legend:'Legend'};
-let unlocked=Math.min(LEVELS.length,Math.max(2,+store.get('unlocked',2)||2));
+let unlocked=LEVELS.length;   // every bot level is open
 if(LEVELS.indexOf(cfg.skill)<0||LEVELS.indexOf(cfg.skill)>=unlocked)cfg.skill='rookie';
 const VENUES={town:'Pickletown',park:'City park',beach:'Beach',mountains:'Mountains',arena:'Arena',rooftop:'Rooftop'};
 const TIMES={morning:'Morning',noon:'Midday',sunset:'Sunset',night:'Night'};
@@ -497,7 +517,7 @@ function windAcc(){
   const w=S.env.wind,g=1+.35*Math.sin(S.clock*.9+w.phase);
   return {au:w.au*g,av:w.av*g};
 }
-function startMatch(mode,opp){
+function startMatch(mode,opp,adv){
   const ch=Object.assign(defaultChar(),store.get('char',{}));
   const dbl=mode==='doubles'&&!opp, used=new Set([ch.name]);
   const me=newPlayer(0,ch,ch.name||'You',true);
@@ -509,8 +529,8 @@ function startMatch(mode,opp){
     const lk=randomLook(); if(lk.shirt===ch.shirt)lk.shirt=PAL.shirt[6];
     B.push(newPlayer(1,lk,randomName(used),false));
   }
-  const env=pickEnv();
-  S={aim:0,spin:{top:false,side:false},env,wx:WEATHERS[env.weather],stats:{longest:0,won:0,lost:0},clock:0,mode,dbl,target:cfg.target,skill:SKILLS[cfg.skill],teams:[{players:A,score:0},{players:B,score:0}],
+  const env=adv?advEnv(adv):pickEnv();
+  S={aim:0,spin:{top:false,side:false},env,wx:WEATHERS[env.weather],stats:{longest:0,won:0,lost:0},clock:0,mode,dbl,target:adv?adv.target:cfg.target,skill:adv?adv.skill:SKILLS[cfg.skill],adv:adv||null,teams:[{players:A,score:0},{players:B,score:0}],
     serving:Math.random()<.5?0:1,serverNum:dbl?2:1,serverIdx:0,phase:'serve',ball:newBall(),rally:null,fx:[],timer:0,
     paused:false,over:false,log:[],human:me,serveT:0,botServeT:1,auto:false,toastT:0,online:!!opp,netHost:!!opp,opp:opp||null};
   setupPoint();
@@ -703,8 +723,8 @@ function tryContact(p){
   if(R.lastTeam===p.team)return false;
   if(p.team===0?b.v>NET+.3:b.v<NET-.3)return false;
   const d=Math.hypot(b.u-p.u,b.v-p.v);
-  if(d>REACH+(R.hits===1&&!p.human?1.3:0))return false;
-  if(b.z<p.z-.3||b.z>p.z+(p.swKind==='smash'?7.8:6.8))return false;
+  if(d>(p.human?HREACH:REACH)+(R.hits===1&&!p.human?1.3:0))return false;
+  if(b.z<p.z-(p.human?.8:.3)||b.z>p.z+(p.swKind==='smash'?7.8:6.8)+(p.human?.8:0))return false;
   const volley=!R.bounced;
   p.swHit=true;
   if(volley&&R.hits<3){fault(p.team,'Two-bounce rule: let it bounce');return true}
@@ -1007,7 +1027,7 @@ function update(dt){
     else if(!sv.human||S.auto){S.botServeT-=dt;if(S.botServeT<=0)startServe(sv,'serve')}
   }
   sureReturn();
-  stepBall(dt);
+  stepBall(dt*(S.adv?S.adv.bf:1));   // adventure: the ball itself gets faster
   if(S.phase==='point'){S.timer-=dt;if(S.timer<=0)nextPoint()}
   if(S.tut)tutUpdate(dt);
 }
@@ -2003,13 +2023,55 @@ const Net=(()=>{
 
 /* ================= UI ================= */
 let listening=null,ctrlReturn='menu',draft=null,firstRun=false;
-const screens=['menu','creator','controls','help','game'];
+/* ================= ADVENTURE: 100 levels, each a little harder ================= */
+const ADV_N=100;
+const advProg=()=>Object.assign({done:0,stars:{}},store.get('adv',{}));
+function advCfg(L){
+  const t=(L-1)/(ADV_N-1),s=t+(L>90?.012*(L-90):0);          // past level 90 the bot goes beyond Legend
+  const a=SKILLS.beginner,z=SKILLS.legend,skill={};
+  for(const k in a)skill[k]=Math.max(.005,a[k]+(z[k]-a[k])*s);
+  const w=Math.floor((L-1)/10),wx=['rain','wind','fog','snow'];
+  const weather=L<10?'clear':(L<30?L%3===0:L<60?L%2===0:true)?wx[(L+w)%4]:'clear';
+  const vk=Object.keys(VENUES),tk=Object.keys(TIMES);
+  return {level:L,skill,bf:1+.3*t,weather,wind:2.6+3*t,boss:L%10===0,world:w+1,
+    target:L<=40?7:L<=70?9:11,mode:L%5===0?'doubles':'singles',venue:vk[w%vk.length],time:tk[(L-1)%tk.length]};
+}
+function advEnv(c){
+  const a=Math.random()*6.28,m=c.weather==='wind'?c.wind:0;
+  return {venue:c.venue,time:c.time,weather:c.weather,wind:{au:Math.cos(a)*m,av:Math.sin(a)*m,m,phase:Math.random()*6.28}};
+}
+function startAdv(L){const c=advCfg(L);startMatch(c.mode,null,c);toast('Level '+L+(c.boss?' · BOSS':''),'World '+c.world+' · first to '+c.target,'')}
+function advInfo(L){
+  const c=advCfg(L),p=advProg(),st=p.stars[L]||0;
+  $('#adv-info').innerHTML=`<div><b>Level ${L}${c.boss?' · BOSS':''}</b><small>World ${c.world} · ${VENUES[c.venue]} · ${c.mode==='doubles'?'Doubles':'Singles'} · first to ${c.target}</small>
+    <small>Ball speed +${Math.round((c.bf-1)*100)}% · ${c.weather==='clear'?'Clear skies':WEATHERS[c.weather].name} · ${st?'★'.repeat(st)+'☆'.repeat(3-st):'Not cleared'}</small></div>
+    <button class="btn" id="adv-go">${L<=p.done?'Replay':'Play'}</button>`;
+  $('#adv-go').onclick=()=>startAdv(L);
+}
+function renderAdv(){
+  const p=advProg(),cur=Math.min(ADV_N,p.done+1),H=ADV_N*84+60,map=$('#adv-map');
+  const xy=i=>[50+Math.sin(i*.9)*32,(ADV_N-i)*84+60];
+  let d='';for(let i=1;i<=ADV_N;i++){const[x,y]=xy(i);d+=(i>1?'L':'M')+x.toFixed(1)+' '+y+' '}
+  let h=`<svg viewBox="0 0 100 ${H}" preserveAspectRatio="none" style="height:${H}px"><path d="${d}" vector-effect="non-scaling-stroke"/></svg>`;
+  for(let i=1;i<=ADV_N;i++){
+    const[x,y]=xy(i),st=p.stars[i]||0,cls=i<=p.done?'done':i===cur?'cur':'lock',boss=i%10===0?' boss':'';
+    h+=`<button class="advn ${cls}${boss}" data-l="${i}" style="left:${x}%;top:${y}px" ${cls==='lock'?'disabled':''}>${i}${st?`<i>${'★'.repeat(st)}</i>`:''}</button>`;
+  }
+  map.innerHTML=h;
+  for(const b of map.querySelectorAll('.advn:not([disabled])'))b.onclick=()=>advInfo(+b.dataset.l);
+  advInfo(cur);
+  const c=map.querySelector('.advn.cur');if(c)map.scrollTop=Math.max(0,c.offsetTop-map.clientHeight/2);
+}
+$('#b-adv').onclick=()=>show('adv');
+$('#adv-back').onclick=()=>show('menu');
+const screens=['menu','creator','controls','help','game','adv'];
 function show(v){
   view=v;
   for(const s of screens)$('#scr-'+s).hidden=s!==v;
   if(v==='menu')renderMenu();
   if(v==='controls')renderControls();
   if(v==='help')renderHelp();
+  if(v==='adv')renderAdv();
   if(v==='game')renderKeystrip();
   window.scrollTo(0,0);
   Music.sync();
@@ -2098,7 +2160,14 @@ function showOver(){
   $('#ov-again').textContent=w?'Play again':'Try again';
   if(S.online){$('#ov-again').hidden=!S.netHost;$('#ov-again').textContent='Rematch';if(S.netHost)netEv('over',{st:S.stats})}else $('#ov-again').hidden=false;
   const un=$('#ov-unlock');un.hidden=true;
-  if(w&&!S.tut&&!S.online){
+  if(S.adv){
+    const L=S.adv.level,p=advProg();S.advWin=w;
+    if(w){const c=S.teams[1].score,st=c<=Math.floor(S.target*.3)?3:c<=Math.floor(S.target*.65)?2:1;
+      p.stars[L]=Math.max(p.stars[L]||0,st);p.done=Math.max(p.done,L);store.set('adv',p);
+      un.textContent='Level '+L+' '+'\u2605'.repeat(st)+'\u2606'.repeat(3-st)+(L<ADV_N?' \u00b7 Level '+(L+1)+' unlocked':' \u00b7 Adventure complete!');un.hidden=false}
+    $('#ov-again').textContent=w&&L<ADV_N?'Next level':w?'Replay':'Try again';
+  }
+  if(w&&!S.tut&&!S.online&&!S.adv){
     const i=LEVELS.indexOf(cfg.skill);
     if(i>=0&&i+1===unlocked&&unlocked<LEVELS.length){
       unlocked++;store.set('unlocked',unlocked);
@@ -2148,7 +2217,7 @@ function renderMenu(){
     b.title=lock?'Locked: beat '+LEVEL_NAMES[LEVELS[i-1]]+' to unlock':'';
     b.textContent=LEVEL_NAMES[b.dataset.v]+(lock?' \u{1F512}':'');
   }
-  $('#skill-hint').textContent=unlocked>=LEVELS.length?'All levels unlocked. Nice work.':'Win a match to unlock the next level: '+LEVEL_NAMES[LEVELS[unlocked]]+' opens when you beat '+LEVEL_NAMES[LEVELS[unlocked-1]]+'.';
+  $('#skill-hint').hidden=true;$('#skill-hint').textContent=unlocked>=LEVELS.length?'All levels unlocked. Nice work.':'Win a match to unlock the next level: '+LEVEL_NAMES[LEVELS[unlocked]]+' opens when you beat '+LEVEL_NAMES[LEVELS[unlocked-1]]+'.';
   for(const b of $$('#seg-target button'))b.setAttribute('aria-pressed',+b.dataset.v===cfg.target);
   fillSel('#s-venue',Object.assign({random:'Random'},VENUES),'venue');
   fillSel('#s-time',Object.assign({random:'Random'},TIMES),'time');
@@ -2293,9 +2362,9 @@ $('#cr-save').onclick=()=>{
 $('#cr-back').onclick=()=>show('menu');
 $('#pz-resume').onclick=togglePause;
 $('#pz-controls').onclick=()=>{ctrlReturn='game';show('controls')};
-$('#pz-quit').onclick=()=>{netLeave();$('#pause').hidden=true;$('#pause').hidden=true;$('#tut').hidden=true;$('#hud').hidden=false;S=null;show('menu')};
-$('#ov-again').onclick=()=>{stopConfetti();$('#over').hidden=true;startMatch(S.mode,S.opp)};
-$('#ov-menu').onclick=()=>{netLeave();stopConfetti();$('#over').hidden=true;S=null;show('menu')};
+$('#pz-quit').onclick=()=>{netLeave();const a=S&&S.adv;$('#pause').hidden=true;$('#tut').hidden=true;$('#hud').hidden=false;S=null;show(a?'adv':'menu')};
+$('#ov-again').onclick=()=>{stopConfetti();$('#over').hidden=true;if(S.adv)startAdv(S.adv.level+(S.advWin&&S.adv.level<ADV_N?1:0));else startMatch(S.mode,S.opp)};
+$('#ov-menu').onclick=()=>{netLeave();stopConfetti();$('#over').hidden=true;const a=S.adv;S=null;show(a?'adv':'menu')};
 
 /* power bar */
 const pFill=$('#pfill'),pName=$('#pname'),pBox=$('#power');let lastQ=-1;
