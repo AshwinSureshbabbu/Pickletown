@@ -30,6 +30,16 @@ button{font:inherit;color:inherit}
 .advn.lock{opacity:.35;cursor:not-allowed}
 .advn.boss{width:64px;height:64px;border-radius:14px;font-size:20px}
 @keyframes advp{50%{transform:translate(-50%,-50%) scale(1.1)}}
+.coins{display:inline-flex;gap:6px;align-items:center;padding:6px 14px;border:1px solid var(--blue);border-radius:999px;color:var(--blue);font-weight:700;letter-spacing:.06em}
+#shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:14px}
+.shopc{display:grid;gap:8px;justify-items:center;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel-2)}
+.shopc canvas{width:100%;max-width:140px;height:auto;aspect-ratio:140/180;border-radius:8px;background:radial-gradient(ellipse at 50% 90%,rgba(47,125,255,.35),rgba(47,125,255,0) 70%)}
+.shopc b{font-size:14px}.shopc small{color:var(--muted)}
+.shopc .btn{width:100%;padding:8px 10px;font-size:13px}
+.shopc.own{border-color:var(--blue)}
+.shoph{grid-column:1/-1;margin:6px 0 0;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--blue)}.shoph small{display:block;color:var(--muted);text-transform:none;letter-spacing:0;font-size:12px;margin-top:2px}
+.shopc .stat{color:#e6ff4d;font-weight:700}
+.dzs{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:7px;vertical-align:-2px;border:1px solid rgba(255,255,255,.35)}
 .screen{display:grid;gap:22px;background:linear-gradient(180deg,var(--panel),#040918);border:1px solid var(--line);border-radius:12px;padding:clamp(16px,4vw,32px)}
 .eyebrow{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--blue-hi)}
 .mus{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);right:max(12px,env(safe-area-inset-right,0px));z-index:20;display:flex;align-items:center;gap:9px;background:rgba(4,9,24,.86);color:var(--blue);border:1px solid var(--line);border-radius:999px;padding:8px 14px 8px 12px;font:700 11px/1 var(--font-body,sans-serif);letter-spacing:.12em;text-transform:uppercase;cursor:pointer;backdrop-filter:blur(6px)}
@@ -245,7 +255,7 @@ kbd{font-family:ui-monospace,Menlo,Consolas,monospace;background:#030816;border:
       <h3>Play to</h3>
       <div class="seg" id="seg-target"><button data-v="7">7</button><button data-v="11">11</button><button data-v="15">15</button></div>
       <button class="btn big" id="b-play">Play</button>
-      <div class="row"><button class="btn ghost" id="b-custom">Customize player</button><button class="btn ghost" id="b-controls">Controls</button><button class="btn ghost" id="b-tut">Tutorial</button><button class="btn ghost" id="b-help">How to play</button></div>
+      <div class="row"><button class="btn ghost" id="b-custom">Customize player</button><button class="btn ghost" id="b-shop">Shop · <span id="coins-n">0</span> coins</button><button class="btn ghost" id="b-controls">Controls</button><button class="btn ghost" id="b-tut">Tutorial</button><button class="btn ghost" id="b-help">How to play</button></div>
     </div>
   </div>
 </section>
@@ -263,11 +273,19 @@ kbd{font-family:ui-monospace,Menlo,Consolas,monospace;background:#030816;border:
       <div class="group"><h3>Hair color</h3><div class="sws" id="o-hair"></div></div>
       <div class="group"><h3>Top</h3><div class="row" id="o-top"></div></div>
       <div class="group"><h3>Top color</h3><div class="sws" id="o-shirt"></div></div>
+      <div class="group"><h3>Top design (from the shop)</h3><div class="row" id="o-shirtD"></div></div>
       <div class="group"><h3>Bottoms</h3><div class="row" id="o-bottom"></div></div>
       <div class="group"><h3>Bottoms color</h3><div class="sws" id="o-shorts"></div></div>
+      <div class="group"><h3>Socks</h3><div class="row" id="o-socks"></div></div>
+      <div class="group"><h3>Sock color</h3><div class="sws" id="o-sockC"></div></div>
       <div class="group"><h3>Shoes</h3><div class="sws" id="o-shoes"></div></div>
+      <div class="group"><h3>Shoe design (from the shop)</h3><div class="row" id="o-shoeD"></div></div>
       <div class="group"><h3>Paddle</h3><div class="sws" id="o-paddle"></div></div>
+      <div class="group"><h3>Paddle design (from the shop)</h3><div class="row" id="o-paddleD"></div></div>
       <div class="group"><h3>Accessory</h3><div class="row" id="o-acc"></div></div>
+      <div class="group"><h3>Hat (from the shop)</h3><div class="row" id="o-hat"></div></div>
+      <div class="group"><h3>Glasses (from the shop)</h3><div class="row" id="o-glasses"></div></div>
+      <p class="note">Win matches to earn coins, then spend them in the Shop on the menu. Everything you buy shows up here.</p>
       <div class="row"><button class="btn" id="cr-save">Save and continue</button><button class="btn ghost" id="cr-back">Back</button></div>
     </div>
   </div>
@@ -276,6 +294,7 @@ kbd{font-family:ui-monospace,Menlo,Consolas,monospace;background:#030816;border:
 <section id="scr-controls" class="screen" hidden>
   <div><p class="eyebrow">Settings</p><h2>Controls</h2></div>
   <p class="note" id="bind-note">Select a key, then press the new key. Press Esc to cancel. If a key is already used, the two actions swap.</p>
+  <div class="row"><button class="btn ghost" id="ct-adv"></button></div><p class="note" id="ct-adv-note"></p>
   <div class="row"><button class="btn ghost" id="bp-wasd">Move with WASD</button><button class="btn ghost" id="bp-arrows">Move with arrows</button><button class="btn ghost" id="bp-reset">Reset all</button></div>
   <div class="binds" id="binds"></div>
   <div class="row"><button class="btn" id="ct-back">Done</button></div>
@@ -286,6 +305,15 @@ kbd{font-family:ui-monospace,Menlo,Consolas,monospace;background:#030816;border:
   <div id="adv-info"></div>
   <div id="adv-map"></div>
   <div class="row"><button class="btn ghost" id="adv-back">Back</button></div>
+</section>
+
+<section id="scr-shop" class="screen" hidden>
+  <div><p class="eyebrow">Pro shop</p><h2>Shop</h2><p class="note">Win matches to earn coins: bot matches pay 10 to 50 by skill level, Adventure levels pay 15 and up, and an online win pays 30. Losses pay nothing.</p></div>
+  <div class="row"><span class="coins">Coins: <span id="shop-coins">0</span></span></div>
+  <p class="note" id="shop-buffs"></p>
+  <div class="seg wide" id="shop-tabs"></div>
+  <div id="shop-grid"></div>
+  <div class="row"><button class="btn ghost" id="shop-back">Back</button><button class="btn ghost" id="shop-custom">Customize player</button></div>
 </section>
 
 <section id="scr-help" class="screen" hidden>
@@ -336,10 +364,10 @@ kbd{font-family:ui-monospace,Menlo,Consolas,monospace;background:#030816;border:
     <div class="overlay" id="pause" hidden>
       <div class="card" id="pz-main"><h2>Paused</h2><button class="btn" id="pz-resume">Resume</button><button class="btn ghost" id="pz-ref-btn">Controls and combos</button><button class="btn ghost" id="pz-controls">Change key bindings</button><button class="btn ghost" id="pz-quit">Quit to menu</button></div>
       <div class="card wide" id="pz-ref" hidden><h2>Controls and combos</h2>
-        <div class="refgrid"><div><h3>Your keys</h3><div id="pz-ref-controls"></div></div><div><h3>Combos</h3><div id="pz-ref-combos"></div><p class="note"><b>Topspin, sidespin and aim are on/off switches.</b> Tap once to turn on, tap again to turn off.</p></div></div>
+        <div class="refgrid"><div><h3>Your keys</h3><div id="pz-ref-controls"></div></div><div><h3>Combos</h3><div id="pz-ref-combos"></div><p class="note" id="pz-ref-note"></p></div></div>
         <button class="btn" id="pz-ref-back">Back</button></div>
     </div>
-    <div class="overlay" id="over" hidden><div class="card" id="ov-card"><h2 id="ov-title">Game</h2><p id="ov-msg" hidden></p><p id="ov-sub" class="note"></p><p id="ov-unlock" class="unlock" hidden></p><div class="stats" id="ov-stats"></div><button class="btn" id="ov-again">Rematch</button><button class="btn ghost" id="ov-menu">Menu</button></div></div>
+    <div class="overlay" id="over" hidden><div class="card" id="ov-card"><h2 id="ov-title">Game</h2><p id="ov-msg" hidden></p><p id="ov-sub" class="note"></p><p id="ov-unlock" class="unlock" hidden></p><p id="ov-coins" class="unlock" hidden></p><div class="stats" id="ov-stats"></div><button class="btn" id="ov-again">Rematch</button><button class="btn ghost" id="ov-menu">Menu</button></div></div>
   </div>
   <div class="keystrip" id="keystrip"></div>
 </section>
@@ -453,9 +481,182 @@ const PAL={
 const TOPS=['tee','long','tank'],BOTTOMS=['shorts','pants','skirt','capri'];
 const HAIRS=['short','long','ponytail','bun','mohawk','cap','bald'];
 const ACCS=['none','headband','visor','shades'];
-const defaultChar=()=>({name:'',gender:'M',hand:'R',top:'tee',bottom:'shorts',shoes:PAL.shoes[0],skin:PAL.skin[2],hairStyle:'short',hair:PAL.hair[2],shirt:PAL.shirt[0],shorts:PAL.shorts[0],paddle:PAL.paddle[3],acc:'headband'});
-const randomLook=()=>({gender:Math.random()<.5?'M':'F',hand:Math.random()<.12?'L':'R',top:pick(TOPS),bottom:pick(BOTTOMS),shoes:pick(PAL.shoes),skin:pick(PAL.skin),hairStyle:pick(HAIRS),hair:pick(PAL.hair),shirt:pick(PAL.shirt),shorts:pick(PAL.shorts),paddle:pick(PAL.paddle),acc:pick(ACCS)});
-const cfg=Object.assign({mode:'singles',skill:'club',target:11,muted:false,camera:'broadcast',venue:'random',time:'random',weather:'random'},store.get('cfg',{}));
+/* ---------- shop catalog: every design is multicolor ---------- */
+PAL.sock=['#ffffff','#0a0f1c','#2f7dff','#ff5d73','#e6ff4d','#16c784','#9b6bff','#ff9f43'];
+const SOCKS=['none','ankle','crew','knee'];
+const DS=(kind,cols,sz)=>({kind,cols,sz:sz||1});
+const RB=['#ff3b5c','#ff9f1c','#ffe94d','#3ddc84','#2f9bff','#9b5bff'];
+const SHOP=[
+ {id:'h_cap',cat:'hat',shape:'cap',name:'Sport cap',price:40,d:DS('stripe',['#2f7dff','#ffffff'])},
+ {id:'h_beanie',cat:'hat',shape:'beanie',name:'Candy beanie',price:50,d:DS('hstripe',['#ff3b5c','#ffffff'],.7)},
+ {id:'h_bucket',cat:'hat',shape:'bucket',name:'Camo bucket hat',price:70,d:DS('camo',['#3d5a2a','#6b8f3a','#223318'])},
+ {id:'h_sun',cat:'hat',shape:'bucket',name:'Sunny bucket hat',price:70,d:DS('grad',['#ffe94d','#ff9f1c','#ff5d73'])},
+ {id:'h_cowboy',cat:'hat',shape:'cowboy',name:'Cowboy hat',price:100,d:DS('grad',['#c98a4b','#7a4a21'])},
+ {id:'h_wizard',cat:'hat',shape:'wizard',name:'Wizard hat',price:130,d:DS('dots',['#3a1d8a','#ffe94d'])},
+ {id:'h_crown',cat:'hat',shape:'crown',name:'Champion crown',price:220,d:DS('grad',['#fff1a8','#ffc400','#c98a00'])},
+ {id:'g_round',cat:'glasses',shape:'round',name:'Round specs',price:40,frame:'#d9a520',d:DS('grad',['#d8f1ff','#ffffff','#9fd6ff'])},
+ {id:'g_sunset',cat:'glasses',shape:'round',name:'Sunset aviators',price:60,frame:'#10131f',d:DS('grad',['#ffb347','#ff5d73','#7a3cff'])},
+ {id:'g_rainbow',cat:'glasses',shape:'wrap',name:'Rainbow shades',price:90,frame:'#10131f',d:DS('grad',RB)},
+ {id:'g_ice',cat:'glasses',shape:'wrap',name:'Ice visor',price:90,frame:'#e8f1ff',d:DS('grad',['#9ff6ff','#2f7dff','#0a1f55'])},
+ {id:'g_heart',cat:'glasses',shape:'heart',name:'Heart shades',price:120,frame:'#ff3b5c',d:DS('grad',['#ff9ec0','#ff3b5c'])},
+ {id:'g_star',cat:'glasses',shape:'star',name:'Star shades',price:150,frame:'#8a5a00',d:DS('grad',['#fff1a8','#ffc400','#ff7a1a'])},
+ {id:'s_sunset',cat:'shirtD',name:'Sunset tee',price:60,d:DS('grad',['#ffd23f','#ff7a1a','#ff3b5c','#7a3cff'])},
+ {id:'s_stripe',cat:'shirtD',name:'Candy stripes',price:70,d:DS('hstripe',['#ffffff','#2f7dff'],.8)},
+ {id:'s_check',cat:'shirtD',name:'Checkerboard',price:80,d:DS('check',['#0a0f1c','#e8f1ff'],1.2)},
+ {id:'s_waves',cat:'shirtD',name:'Ocean waves',price:80,d:DS('hstripe',['#0a1f55','#2f7dff','#7cf3ff'],.9)},
+ {id:'s_camo',cat:'shirtD',name:'Camo',price:100,d:DS('camo',['#4b5a2a','#7a8f3a','#2b3318'])},
+ {id:'s_split',cat:'shirtD',name:'Split color',price:100,d:DS('split',['#ff3b5c','#2f7dff'])},
+ {id:'s_galaxy',cat:'shirtD',name:'Galaxy',price:130,d:DS('dots',['#241058','#cfe3ff'],1.3)},
+ {id:'s_rainbow',cat:'shirtD',name:'Rainbow tie-dye',price:170,d:DS('grad',RB)}
+];
+/* paddles: three upgrade routes. power = faster ball, spin = more spin (kick, dip, skid), both = the two together at a much higher price */
+const PADS=[
+ ['power','Ember',.03,150,DS('grad',['#ffd23f','#ff7a1a','#d7260e'])],
+ ['power','Fuego',.07,320,DS('stripe',['#d7260e','#ff7a1a','#ffd23f'])],
+ ['power','Aftermath',.12,600,DS('camo',['#2a1a14','#7a2a10','#ff5a1a'])],
+ ['power','Wildfire',.18,1000,DS('hstripe',['#ff3b1a','#ffb000','#ffe94d','#ff7a1a'],.8)],
+ ['power','Cataclysm',.25,1600,DS('grad',['#ffffff','#ffe94d','#ff3b1a','#3a0a0a'])],
+ ['spin','Swirl',.03,150,DS('grad',['#7cf3ff','#2f7dff','#0a1f55'])],
+ ['spin','Nebula',.07,320,DS('dots',['#241058','#cfe3ff'])],
+ ['spin','Vortex',.12,600,DS('stripe',['#9b5bff','#2f9bff','#19e6ff'])],
+ ['spin','Cyclone',.18,1000,DS('grad',['#19e6ff','#2f7dff','#9b5bff','#ff3df0'])],
+ ['spin','Eclipse',.25,1600,DS('grad',['#0a0f1c','#3a1d8a','#ff3df0','#ffe94d'])],
+ ['both','Prism',.03,400,DS('grad',RB)],
+ ['both','Supernova',.07,850,DS('grad',['#fff1a8','#ff9f1c','#ff3b5c','#9b5bff'])],
+ ['both','Zenith',.12,1550,DS('stripe',['#ffc400','#ffffff','#2f9bff'])],
+ ['both','Valkyrie',.18,2600,DS('check',['#ffc400','#2a1d00'])],
+ ['both','Apex',.25,4200,DS('grad',['#ffffff','#ffe94d','#ff3df0','#19e6ff','#2f7dff'])]
+].map(([route,name,b,price,d])=>({id:'p_'+name.toLowerCase(),cat:'paddleD',route,name,price,d,pw:route==='spin'?0:b,sp:route==='power'?0:b}));
+/* shoes: ten pairs, speed from +0.1% up to +10%, each pair costing more than the last */
+const SHOES=[
+ ['Dustkickers',.001,25,DS('stripe',['#d8d2c4','#8a8478'],.7)],
+ ['Skidmarks',.005,50,DS('hstripe',['#ffffff','#0a0f1c'],.6)],
+ ['Zephyr Lows',.01,100,DS('grad',['#cfe9ff','#7cf3ff','#2f9bff'])],
+ ['Slipstream',.02,175,DS('stripe',['#2f7dff','#ffffff','#19e6ff'],.7)],
+ ['Gale Force',.03,280,DS('grad',['#3ddc84','#19e6ff','#2f7dff'])],
+ ['Sidewinder',.045,430,DS('split',['#ff9f1c','#0a0f1c'])],
+ ['Blitz Runners',.06,640,DS('hstripe',['#ffe94d','#0a0f1c'],.6)],
+ ['Afterburners',.075,920,DS('grad',['#ffd23f','#ff7a1a','#d7260e'])],
+ ['Quicksilver',.09,1300,DS('grad',['#ffffff','#b9c6e0','#7c8bb0','#ffffff'])],
+ ['Hyperdrive',.1,1800,DS('grad',RB)]
+].map(([name,spd,price,d])=>({id:'f_'+name.toLowerCase().replace(/ /g,''),cat:'shoeD',name,price,d,spd}));
+SHOP.unshift(...PADS,...SHOES);
+const pct=x=>+(x*100).toFixed(1);
+const statTxt=it=>it.cat==='shoeD'?'+'+pct(it.spd)+'% speed':it.cat==='paddleD'?(it.pw?'+'+pct(it.pw)+'% power':'')+(it.pw&&it.sp?' · ':'')+(it.sp?'+'+pct(it.sp)+'% spin':''):'';
+const buffsOf=Lk=>{const sh=itOf(Lk&&Lk.shoeD),pd=itOf(Lk&&Lk.paddleD);return{spd:sh&&sh.cat==='shoeD'?sh.spd:0,pw:pd&&pd.cat==='paddleD'?pd.pw:0,sp:pd&&pd.cat==='paddleD'?pd.sp:0}};
+const SPINTAB=(spin,sb)=>{const t=SPIN[spin]||SPIN.flat;if(!sb)return t;
+  return(spin==='top'||spin==='flat')?{e:t.e,h:Math.min(.95,t.h*(1+.9*sb))}:{e:t.e*(1-.4*sb),h:t.h*(1-.5*sb)}};
+const SHOPCATS=[['paddleD','Paddles'],['shoeD','Shoes'],['hat','Hats'],['glasses','Glasses'],['shirtD','T-shirts']];
+const DCATS=SHOPCATS.map(c=>c[0]);
+const dOf=id=>{if(!id||id==='none')return null;const it=SHOP.find(x=>x.id===id);return it?it.d:null};
+const itOf=id=>SHOP.find(x=>x.id===id)||null;
+const shopState=()=>Object.assign({coins:0,owned:{}},store.get('shop',{}));
+const addCoins=n=>{const st=shopState();st.coins+=n;store.set('shop',st);return st.coins};
+const owns=id=>!!shopState().owned[id];
+const shirtCol=Lk=>{const d=dOf(Lk.shirtD);return d?d.cols[0]:Lk.shirt};
+function designCSS(d){
+  const C=d.cols,j=C.join(',');
+  if(d.kind==='grad')return `linear-gradient(135deg,${j})`;
+  if(d.kind==='split')return `linear-gradient(90deg,${C[0]} 50%,${C[1]} 50%)`;
+  const bands=(a)=>`repeating-linear-gradient(${a},${C.map((c,i)=>`${c} ${i*6}px ${i*6+6}px`).join(',')})`;
+  if(d.kind==='stripe')return bands('45deg');
+  if(d.kind==='hstripe')return bands('0deg');
+  if(d.kind==='check')return `repeating-conic-gradient(${C[0]} 0 25%,${C[1]} 0 50%) 0 0/10px 10px`;
+  if(d.kind==='dots')return `radial-gradient(${C[1]} 24%,transparent 26%) 0 0/8px 8px,${C[0]}`;
+  return `radial-gradient(ellipse at 25% 30%,${C[1]} 0 28%,transparent 30%),radial-gradient(ellipse at 72% 65%,${C[2]||C[1]} 0 30%,transparent 32%),${C[0]}`;
+}
+/* fills the rectangle (x,y,w,h) with a design; the caller sets the clip */
+function paintDesign(c,d,x,y,w,h,U){
+  const C=d.cols,n=C.length,bw=Math.max(2,.22*U*(d.sz||1));
+  if(d.kind==='grad'){const g=c.createLinearGradient(x,y,x+w,y+h);C.forEach((k,i)=>g.addColorStop(n>1?i/(n-1):0,k));c.fillStyle=g;c.fillRect(x,y,w,h);return}
+  if(d.kind==='split'){c.fillStyle=C[0];c.fillRect(x,y,w/2,h);c.fillStyle=C[1];c.fillRect(x+w/2,y,w/2,h);return}
+  c.fillStyle=C[0];c.fillRect(x,y,w,h);
+  if(d.kind==='stripe'){
+    c.save();c.translate(x+w/2,y+h/2);c.rotate(.6);const len=Math.hypot(w,h),k=Math.ceil(len/bw/2);
+    for(let i=-k;i<=k;i++){c.fillStyle=C[((i%n)+n)%n];c.fillRect(i*bw,-len,bw,len*2)}
+    c.restore();
+  }else if(d.kind==='hstripe'){
+    for(let yy=y,i=0;yy<y+h;yy+=bw,i++){c.fillStyle=C[i%n];c.fillRect(x,yy,w,bw+.5)}
+  }else if(d.kind==='check'){
+    for(let j=0,yy=y;yy<y+h;yy+=bw,j++)for(let i=0,xx=x;xx<x+w;xx+=bw,i++){c.fillStyle=C[(i+j)%2];c.fillRect(xx,yy,bw+.5,bw+.5)}
+  }else if(d.kind==='dots'){
+    c.fillStyle=C[1];const g=bw*1.7;
+    for(let j=0,yy=y+g/2;yy<y+h;yy+=g,j++)for(let xx=x+(j%2?g:g/2);xx<x+w;xx+=g){c.beginPath();c.arc(xx,yy,bw*.26,0,7);c.fill()}
+  }else if(d.kind==='camo'){
+    let r=7;const rn=()=>(r=(r*9301+49297)%233280)/233280;
+    for(let i=0;i<10;i++){c.fillStyle=C[1+i%(n-1)];c.beginPath();c.ellipse(x+rn()*w,y+rn()*h,w*(.14+rn()*.2),h*(.08+rn()*.14),rn()*3,0,7);c.fill()}
+  }
+}
+function padPaint(c,Lk,x,y,w,h,r,U){
+  const d=dOf(Lk.paddleD);if(!d)return;
+  c.save();rrect(c,x,y,w,h,r);c.clip();paintDesign(c,d,x,y,w,h,U);c.restore();
+}
+function sockDraw(c,Lk,p0,p1,p2,U){
+  const st=Lk.socks||'ankle';if(st==='none')return;
+  const t0=1-(st==='ankle'?.14:st==='crew'?.32:.52),a=qpt(p0,p1,p2,t0),m=qpt(p0,p1,p2,(t0+1)/2);
+  c.strokeStyle=Lk.sockC||'#ffffff';c.lineWidth=.47*U;c.beginPath();c.moveTo(a.x,a.y);c.lineTo(m.x,m.y);c.lineTo(p2.x,p2.y);c.stroke();
+  if(st!=='ankle'){c.strokeStyle='rgba(2,4,10,.35)';c.lineWidth=.05*U;c.beginPath();c.moveTo(a.x-.24*U,a.y);c.lineTo(a.x+.24*U,a.y);c.stroke()}
+}
+function shapeFill(c,d,bx,by,bw,bh,U,pathFn){
+  c.save();c.beginPath();pathFn();c.fillStyle=d.cols[0];c.fill();c.clip();paintDesign(c,d,bx,by,bw,bh,U);c.restore();
+  c.save();c.beginPath();pathFn();c.strokeStyle='rgba(2,4,10,.5)';c.lineWidth=.05*U;c.stroke();c.restore();
+}
+function hatDraw(c,Lk,hx,hy,hr,U,front){
+  const it=itOf(Lk.hat);if(!it||it.cat!=='hat')return;
+  const d=it.d,sh=it.shape,top=hy-hr*1.02;
+  const dome=(rx,ry,cy)=>()=>{c.ellipse(hx,cy,rx,ry,0,Math.PI,Math.PI*2);c.closePath()};
+  if(sh==='cap'){
+    shapeFill(c,d,hx-hr*1.1,top-.1*U,hr*2.2,hr*1.1,U,dome(hr*1.1,hr*1.05,hy-.04*U));
+    if(front)shapeFill(c,d,hx-hr*1.1,hy-.14*U,hr*2.2,.16*U,U,()=>rrect(c,hx-hr*1.1,hy-.14*U,hr*2.2,.16*U,.06*U));
+  }else if(sh==='beanie'){
+    shapeFill(c,d,hx-hr*1.08,top-.2*U,hr*2.16,hr*1.3,U,dome(hr*1.08,hr*1.22,hy-.1*U));
+    shapeFill(c,{kind:'grad',cols:['#ffffff','#dfe9ff']},hx-hr*1.1,hy-.3*U,hr*2.2,.2*U,U,()=>rrect(c,hx-hr*1.1,hy-.3*U,hr*2.2,.2*U,.08*U));
+    shapeFill(c,{kind:'grad',cols:['#ffffff','#dfe9ff']},hx-.2*U,top-.5*U,.4*U,.4*U,U,()=>c.arc(hx,top-.28*U,.2*U,0,7));
+  }else if(sh==='bucket'){
+    shapeFill(c,d,hx-hr,top-.15*U,hr*2,hr,U,dome(hr*1.02,hr*.95,hy-.2*U));
+    shapeFill(c,d,hx-hr*1.65,hy-.34*U,hr*3.3,.3*U,U,()=>c.ellipse(hx,hy-.2*U,hr*1.65,.17*U,0,0,7));
+  }else if(sh==='cowboy'){
+    shapeFill(c,d,hx-hr*.95,top-.45*U,hr*1.9,hr*1.2,U,()=>{c.moveTo(hx-hr*.95,hy-.2*U);c.quadraticCurveTo(hx-hr*.9,top-.5*U,hx-.2*U,top-.35*U);c.quadraticCurveTo(hx,top-.2*U,hx+.2*U,top-.35*U);c.quadraticCurveTo(hx+hr*.9,top-.5*U,hx+hr*.95,hy-.2*U);c.closePath()});
+    shapeFill(c,d,hx-hr*2.1,hy-.38*U,hr*4.2,.34*U,U,()=>c.ellipse(hx,hy-.22*U,hr*2.1,.2*U,0,0,7));
+  }else if(sh==='wizard'){
+    shapeFill(c,d,hx-hr*1.05,top-1.5*U,hr*2.1,1.7*U,U,()=>{c.moveTo(hx-hr*1.0,hy-.22*U);c.quadraticCurveTo(hx-.2*U,top-.2*U,hx+.35*U,top-1.45*U);c.quadraticCurveTo(hx+hr*.5,top-.2*U,hx+hr*1.0,hy-.22*U);c.closePath()});
+    shapeFill(c,d,hx-hr*1.7,hy-.36*U,hr*3.4,.3*U,U,()=>c.ellipse(hx,hy-.22*U,hr*1.7,.18*U,0,0,7));
+  }else if(sh==='crown'){
+    const by=hy-.3*U,tp=top-.55*U,w=hr*1.7;
+    shapeFill(c,d,hx-w,tp,w*2,by-tp+.28*U,U,()=>{c.moveTo(hx-w,by+.28*U);c.lineTo(hx-w,tp+.05*U);c.lineTo(hx-w*.5,by-.28*U);c.lineTo(hx,tp);c.lineTo(hx+w*.5,by-.28*U);c.lineTo(hx+w,tp+.05*U);c.lineTo(hx+w,by+.28*U);c.closePath()});
+    for(const [gx,col] of [[-.55,'#ff3b5c'],[0,'#2f9bff'],[.55,'#3ddc84']]){c.fillStyle=col;c.beginPath();c.arc(hx+gx*w,by+.1*U,.09*U,0,7);c.fill()}
+  }
+}
+function glassesDraw(c,Lk,hx,hy,hr,U){
+  const it=itOf(Lk.glasses);if(!it||it.cat!=='glasses')return;
+  const d=it.d,sh=it.shape,y=hy+.02*U,dx=.22*U;
+  c.save();c.lineJoin='round';
+  const lens=(bx,by,bw,bh,pathFn)=>{
+    c.beginPath();pathFn();c.fillStyle=d.cols[0];c.fill();
+    c.save();c.clip();paintDesign(c,d,bx,by,bw,bh,U);c.restore();
+    c.beginPath();pathFn();c.strokeStyle=it.frame;c.lineWidth=.07*U;c.stroke();
+  };
+  if(sh==='wrap'){lens(hx-hr*.95,y-.12*U,hr*1.9,.3*U,()=>{rrect(c,hx-hr*.95,y-.12*U,hr*1.9,.3*U,.12*U)})}
+  else for(const s of [-1,1]){
+    const lx=hx+s*dx;
+    if(sh==='round')lens(lx-.19*U,y-.19*U,.38*U,.38*U,()=>c.arc(lx,y,.19*U,0,7));
+    else if(sh==='heart')lens(lx-.2*U,y-.2*U,.4*U,.4*U,()=>{const r=.1*U,t=y-.1*U;c.moveTo(lx,y+.18*U);c.bezierCurveTo(lx-.28*U,y,lx-.2*U,t-.14*U,lx-r*.2,t-.04*U);c.bezierCurveTo(lx-.04*U,t-.14*U,lx+.04*U,t-.14*U,lx+r*.2,t-.04*U);c.bezierCurveTo(lx+.2*U,t-.14*U,lx+.28*U,y,lx,y+.18*U);c.closePath()});
+    else if(sh==='star')lens(lx-.2*U,y-.2*U,.4*U,.4*U,()=>{for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?.09*U:.21*U;i?c.lineTo(lx+Math.cos(a)*r,y+Math.sin(a)*r):c.moveTo(lx+Math.cos(a)*r,y+Math.sin(a)*r)}c.closePath()});
+  }
+  if(sh!=='wrap'){c.strokeStyle=it.frame;c.lineWidth=.06*U;c.beginPath();c.moveTo(hx-dx+.19*U,y);c.lineTo(hx+dx-.19*U,y);c.stroke()}
+  c.restore();
+}
+const SIMPLE_ACT=['drop','flick','roll','topspin','sidespin'];
+const shotOK=id=>cfg.advKeys||!SIMPLE_ACT.includes(id);
+const defaultChar=()=>({name:'',gender:'M',hand:'R',top:'tee',bottom:'shorts',shoes:PAL.shoes[0],skin:PAL.skin[2],hairStyle:'short',hair:PAL.hair[2],shirt:PAL.shirt[0],shorts:PAL.shorts[0],paddle:PAL.paddle[3],acc:'headband',socks:'ankle',sockC:'#ffffff',hat:'none',glasses:'none',shirtD:'none',shoeD:'none',paddleD:'none'});
+const randomLook=own=>({...extraLook(own),gender:Math.random()<.5?'M':'F',hand:Math.random()<.12?'L':'R',top:pick(TOPS),bottom:pick(BOTTOMS),shoes:pick(PAL.shoes),skin:pick(PAL.skin),hairStyle:pick(HAIRS),hair:pick(PAL.hair),shirt:pick(PAL.shirt),shorts:pick(PAL.shorts),paddle:pick(PAL.paddle),acc:pick(ACCS)});
+function extraLook(own){
+  const o={socks:pick(SOCKS.slice(1)),sockC:pick(PAL.sock)};
+  for(const cat of DCATS){const pool=SHOP.filter(i=>i.cat===cat&&(!own||owns(i.id))).map(i=>i.id);o[cat]=pool.length&&Math.random()<(own?.5:.3)?pick(pool):'none'}
+  return o;
+}
+const cfg=Object.assign({mode:'singles',skill:'club',target:11,muted:false,camera:'broadcast',venue:'random',time:'random',weather:'random',advKeys:undefined},store.get('cfg',{}));
+if(cfg.advKeys===undefined){cfg.advKeys=!!store.get('tutDone',false);store.set('cfg',cfg)}   // new players start simple; people who already finished the old tutorial keep every shot
 /* offline progression: Beginner + Rookie start open; beating a level opens the next one */
 const LEVELS=['beginner','rookie','club','advanced','pro','legend'];
 const LEVEL_NAMES={beginner:'Beginner',rookie:'Rookie',club:'Club',advanced:'Advanced',pro:'Pro',legend:'Legend'};
@@ -493,7 +694,7 @@ let S=null, view='menu';
 const held=new Set(), pressedAt={};
 
 function newPlayer(team,look,name,human){
-  return {team,look,name,human,u:10,v:team?L+3:-3,z:0,vu:0,vv:0,vz:0,sw:0,cd:0,swKind:'drive',intent:null,vol:0,stun:0,
+  return {bf:human?buffsOf(look):null,team,look,name,human,u:10,v:team?L+3:-3,z:0,vu:0,vv:0,vz:0,sw:0,cd:0,swKind:'drive',intent:null,vol:0,stun:0,
     hitFlash:0,volleyT:0,plan:null,planT:0,run:0,hu:10,hv:0,
     charging:null,chargeStart:0,chargeMods:null,swMods:null,swHit:false,pw:.6,over:false,
     a:{charge:0,bh:0,side:0,arm:null,turn:0,lean:0,crouch:0,land:0,wasAir:false,trail:[],tremble:0}};
@@ -674,6 +875,7 @@ function resolveShot(p,it,isServe){
     if(over){k=rnd(24.5,29);if(Math.random()<.25)tu=Math.random()<.5?rnd(-6,-1.8):rnd(21.8,26)}
   }
   sp*=.55+.6*pw;
+  {const bf=p.bf;if(bf){sp*=1+bf.pw;if(bf.sp&&spin!=='dead'&&spin!=='dead2')gx+=(spin==='flat'?14*bf.sp:gx*2*bf.sp)}}
   const tv=team===0?NET+k:NET-k;
   /* solve ballistic to target, clear the net with margin m */
   const g=GRAV+gx,dx=tu-b.u,dy=tv-b.v,dist=Math.hypot(dx,dy)||.1;
@@ -700,7 +902,7 @@ function resolveShot(p,it,isServe){
 }
 function hit(p,it,isServe){
   const r=resolveShot(p,it,isServe),b=S.ball,R=S.rally;
-  b.vu=r.vu;b.vv=r.vv;b.vz=r.vz;b.g=r.g;b.spin=r.spin;b.ernie=r.ernie;b.held=null;
+  b.sb=p.bf?p.bf.sp:0;b.vu=r.vu;b.vv=r.vv;b.vz=r.vz;b.g=r.g;b.spin=r.spin;b.ernie=r.ernie;b.held=null;
   R.lastTeam=p.team;R.hits++;R.bounces=0;R.bounced=false;
   p.hitFlash=.25;
   const combo=['ERNIE!','JUMP SMASH','DEAD DROP','TOPSPIN DRIVE','TOPSPIN LOB','ANGLE ROLL','RESET','SLICE DRIVE','SIDESPIN LOB'].includes(r.label);
@@ -807,7 +1009,7 @@ function onBounce(){
       endRally(R.lastTeam,'Ball bounced twice',null);
     }
   }else sfx('bounce');
-  const sp=SPIN[b.spin]||SPIN.flat,wxm=S.wx;
+  const sp=SPINTAB(b.spin,b.sb),wxm=S.wx;
   b.vz=-b.vz*sp.e*wxm.bounce*BOUNCE_BOOST;b.vu*=sp.h*wxm.skid/BOUNCE_BOOST;b.vv*=sp.h*wxm.skid/BOUNCE_BOOST;b.g=GRAV;   // livelier bounce, same distance travelled
   if(b.vz<1.2)b.vz=0;
 }
@@ -815,7 +1017,7 @@ function onBounce(){
 /* ================= PLAYERS & BOTS ================= */
 function moveP(p,dt,ix,iy,spd){
   if(ix&&iy){ix*=.707;iy*=.707}
-  const acc=(p.z>0?28:95)*S.wx.grip;spd*=S.wx.spd;
+  const acc=(p.z>0?28:95)*S.wx.grip;spd*=S.wx.spd*(p.bf?1+p.bf.spd:1);
   p.vu+=clamp(ix*spd-p.vu,-acc*dt,acc*dt);
   p.vv+=clamp(iy*spd-p.vv,-acc*dt,acc*dt);
   p.u+=p.vu*dt;p.v+=p.vv*dt;
@@ -875,7 +1077,7 @@ function predictContact(p){
     vz-=g*dt;if(wa){vu+=wa.au*dt;vv+=wa.av*dt}u+=vu*dt;v+=vv*dt;z+=vz*dt;
     if(z<=0&&vz<0){
       if(bounced)return null;
-      bounced=true;z=0;const sp=SPIN[spin]||SPIN.flat;vz=-vz*sp.e*wxm.bounce*BOUNCE_BOOST;vu*=sp.h*wxm.skid/BOUNCE_BOOST;vv*=sp.h*wxm.skid/BOUNCE_BOOST;g=GRAV;
+      bounced=true;z=0;const sp=SPINTAB(spin,b.sb);vz=-vz*sp.e*wxm.bounce*BOUNCE_BOOST;vu*=sp.h*wxm.skid/BOUNCE_BOOST;vv*=sp.h*wxm.skid/BOUNCE_BOOST;g=GRAV;
       if(vz<1.2)vz=0;
     }
     const onSide=team===0?v<NET:v>NET;
@@ -1337,7 +1539,9 @@ function drawFigure(c,x,y,U,Lk,o){
       c.strokeStyle=skin;c.lineWidth=(.4)*U;c.beginPath();c.moveTo(p0.x,p0.y);c.quadraticCurveTo(p1.x,p1.y,p2.x,p2.y);c.stroke();
       if(bottom==='capri'){c.strokeStyle=Lk.shorts;c.lineWidth=.45*U;qpart(c,p0,p1,p2,.68)}
     }
+    sockDraw(c,Lk,p0,p1,p2,U);
     c.fillStyle=shoes;c.beginPath();c.ellipse(fx,fy+.03*U,.36*U,.18*U,0,0,7);c.fill();
+    {const sd=dOf(Lk.shoeD);if(sd){c.save();c.beginPath();c.ellipse(fx,fy+.03*U,.36*U,.18*U,0,0,7);c.clip();paintDesign(c,sd,fx-.36*U,fy-.15*U,.72*U,.36*U,U);c.restore()}}
   }
   /* waist garment */
   c.fillStyle=Lk.shorts;c.beginPath();
@@ -1351,14 +1555,14 @@ function drawFigure(c,x,y,U,Lk,o){
     c.strokeStyle=skin;c.lineWidth=.32*U;c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();
     if(top==='tee'||top==='long'){
       const f=top==='tee'?.42:.86;
-      c.strokeStyle=Lk.shirt;c.lineWidth=(top==='tee'?.4:.38)*U;c.beginPath();c.moveTo(x0,y0);c.lineTo(x0+(x1-x0)*f,y0+(y1-y0)*f);c.stroke();
+      c.strokeStyle=shirtCol(Lk);c.lineWidth=(top==='tee'?.4:.38)*U;c.beginPath();c.moveTo(x0,y0);c.lineTo(x0+(x1-x0)*f,y0+(y1-y0)*f);c.stroke();
     }
   };
   const tho=-ds*(.3+sn*rs*.35)-(arm-ds*.45)*.22;
   limb(off.x,off.y,off.x+Math.sin(tho)*1.3*U,off.y+Math.cos(tho)*1.1*U);
   const tww=1.48*U*tw,tx=x+ox2*.5-tww/2,th_=torsoH-.2*U;
-  if(top==='tank'){c.fillStyle=skin;rrect(c,tx,shY,tww,th_,.35*U);c.fill();c.fillStyle=Lk.shirt;rrect(c,tx+.22*U*tw,shY+.14*U,tww-.44*U*tw,th_-.14*U,.3*U);c.fill()}
-  else{c.fillStyle=Lk.shirt;rrect(c,tx,shY,tww,top==='long'?th_+.12*U:th_,.35*U);c.fill()}
+  if(top==='tank'){c.fillStyle=skin;rrect(c,tx,shY,tww,th_,.35*U);c.fill();c.fillStyle=shirtCol(Lk);rrect(c,tx+.22*U*tw,shY+.14*U,tww-.44*U*tw,th_-.14*U,.3*U);c.fill();{const sd=dOf(Lk.shirtD);if(sd){c.save();rrect(c,tx+.22*U*tw,shY+.14*U,tww-.44*U*tw,th_-.14*U,.3*U);c.clip();paintDesign(c,sd,tx,shY,tww,th_,U);c.restore()}}}
+  else{const th2=top==='long'?th_+.12*U:th_;c.fillStyle=shirtCol(Lk);rrect(c,tx,shY,tww,th2,.35*U);c.fill();const sd=dOf(Lk.shirtD);if(sd){c.save();rrect(c,tx,shY,tww,th2,.35*U);c.clip();paintDesign(c,sd,tx,shY,tww,th2,U);c.restore()}}
   /* paddle arm */
   const lift=swp>0?Math.sin(Math.PI*swp)*.35*U:0;
   const pose=t=>({hx:dom.x+Math.sin(t)*1.4*U,hy:dom.y+Math.cos(t)*1.1*U-lift,dx:Math.sin(t),dy:-Math.cos(t)*.9});
@@ -1366,7 +1570,7 @@ function drawFigure(c,x,y,U,Lk,o){
     const pcx=q.hx+q.dx*.8*U,pcy=q.hy+q.dy*.8*U;
     c.save();c.globalAlpha=alpha;c.translate(pcx,pcy);c.rotate(Math.atan2(q.dy,q.dx)+Math.PI/2);
     c.fillStyle='#10131f';c.fillRect(-.09*U,.35*U,.18*U,.6*U);
-    c.fillStyle=Lk.paddle;rrect(c,-.5*U,-.7*U,1*U,1.15*U,.4*U);c.fill();
+    c.fillStyle=Lk.paddle;rrect(c,-.5*U,-.7*U,1*U,1.15*U,.4*U);c.fill();padPaint(c,Lk,-.5*U,-.7*U,1*U,1.15*U,.4*U,U);
     c.strokeStyle='rgba(0,0,0,.5)';c.lineWidth=.07*U;c.stroke();
     c.restore();
   };
@@ -1389,10 +1593,12 @@ function drawFigure(c,x,y,U,Lk,o){
   if(hs==='cap'){c.fillStyle=Lk.shirt;c.beginPath();c.arc(hx,hy-.02*U,hr*1.06,Math.PI,Math.PI*2);c.fill();if(front)c.fillRect(hx-hr*1.05,hy-.08*U,hr*2.1,.14*U)}
   if(Lk.acc==='headband'){c.strokeStyle='#e8f1ff';c.lineWidth=.18*U;c.beginPath();c.arc(hx,hy-.04*U,hr*.99,Math.PI*1.08,Math.PI*1.92);c.stroke()}
   if(Lk.acc==='visor'&&hs!=='cap'){c.fillStyle='#e8f1ff';c.beginPath();c.arc(hx,hy-.12*U,hr*1.04,Math.PI,Math.PI*2);c.fill();if(front)c.fillRect(hx-hr*1.1,hy-.14*U,hr*2.2,.16*U)}
+  hatDraw(c,Lk,hx,hy,hr,U,front);
   if(front){
     if(Lk.acc==='shades'){c.fillStyle='#02040a';c.fillRect(hx-hr*.85,hy-.05*U,hr*1.7,.24*U)}
     else{c.fillStyle='#10131f';c.beginPath();c.arc(hx-.2*U,hy+.02*U,.06*U,0,7);c.arc(hx+.2*U,hy+.02*U,.06*U,0,7);c.fill()}
     c.strokeStyle='#10131f';c.lineWidth=.06*U;c.beginPath();c.arc(hx,hy+.14*U,.2*U,.15,Math.PI-.15);c.stroke();
+    glassesDraw(c,Lk,hx,hy,hr,U);
   }
   c.restore();
 }
@@ -1589,7 +1795,7 @@ function drawFpvPaddle(){
   cx.fillStyle=Lk.skin;cx.strokeStyle='rgba(2,4,10,.7)';cx.lineWidth=3;
   cx.fillStyle=Lk.top==='tank'?Lk.skin:Lk.shirt;rrect(cx,-26,10,52,140,22);cx.fill();cx.stroke();
   cx.fillStyle='#10131f';rrect(cx,-10,-54,20,66,6);cx.fill();
-  cx.fillStyle=Lk.paddle;rrect(cx,-52,-210,104,160,40);cx.fill();cx.stroke();
+  cx.fillStyle=Lk.paddle;rrect(cx,-52,-210,104,160,40);cx.fill();padPaint(cx,Lk,-52,-210,104,160,40,104);cx.stroke();
   cx.fillStyle='rgba(255,255,255,.18)';rrect(cx,-40,-198,30,120,14);cx.fill();
   cx.fillStyle=Lk.skin;cx.beginPath();cx.ellipse(0,-14,20,17,0,0,7);cx.fill();cx.stroke();
   cx.restore();
@@ -1653,7 +1859,12 @@ const TUT=[
    text:()=>`The big one. Aim switched on (<kbd>${K('aimL')}</kbd> / <kbd>${K('aimR')}</kbd>) + Jump (<kbd>${K('jump')}</kbd>) + Flick (<kbd>${K('flick')}</kbd>), hit in the air out by the sideline. Land outside the kitchen.`,
    goal:(it,r)=>r.label==='ERNIE!',miss:'Switch aim on, be in the air, then release a flick.'}
 ];
+let TUTL=TUT;
+const SIMPLE_STEPS=['move','serve','power','aimL','aimR','lob','smash'];
+const MORE_STEP={id:'more',title:'More shots in Settings',info:true,
+  text:()=>`You now know the basics: Drive, Lob, Smash and aiming. There are more shots waiting: Drop, Flick, Roll, Topspin, Sidespin and combos like the Ernie. Open <b>Controls</b> from the menu or the pause screen and turn on <b>Advanced shots</b> whenever you are ready.`};
 function startTutorial(){
+  TUTL=cfg.advKeys?TUT:TUT.filter(t=>SIMPLE_STEPS.includes(t.id)).concat([MORE_STEP]);
   const keep={venue:cfg.venue,time:cfg.time,weather:cfg.weather,skill:cfg.skill};
   Object.assign(cfg,{venue:'town',time:'noon',weather:'clear',skill:'beginner'});
   startMatch('singles');
@@ -1666,27 +1877,27 @@ function startTutorial(){
 }
 function tutStep(i){
   const T_=S.tut;
-  if(i>=TUT.length){tutFinish();return}
+  if(i>=TUTL.length){tutFinish();return}
   T_.i=i;T_.n=0;T_.flags={moved:0,jumped:false};T_.msg='';T_.adv=0;T_.pending=true;T_.ok=false;
   S.spin.top=false;S.spin.side=false;S.aim=0;
-  const st=TUT[i];T_.last={u:S.human.u,v:S.human.v};
+  const st=TUTL[i];T_.last={u:S.human.u,v:S.human.v};
   if(S.phase!=='rally'||st.type==='move'||st.info){T_.wait=.4;S.phase='tutwait';parkBall()}
   tutRender();
 }
 function parkBall(){const b=S.ball;b.held=null;b.u=10;b.v=-60;b.z=0;b.vu=b.vv=b.vz=0;b.trail=[]}
 function tutRender(){
-  const T_=S.tut,st=TUT[T_.i];if(!st)return;
-  $('#tut-count').textContent=`Step ${T_.i+1} of ${TUT.length}`;
+  const T_=S.tut,st=TUTL[T_.i];if(!st)return;
+  $('#tut-count').textContent=`Step ${T_.i+1} of ${TUTL.length}`;
   $('#tut-title').textContent=st.title;
   $('#tut-text').innerHTML=st.text();
   const need=st.need||1;
   $('#tut-prog').textContent=st.type==='move'?`${T_.flags.moved>=12?'✓':'○'} Move   ${T_.flags.jumped?'✓':'○'} Jump`:st.info?'':(need>1?`${T_.n} / ${need}`:(T_.ok?'✓ Got it':''));
   $('#tut-msg').textContent=T_.msg||'';
   $('#tut-next').hidden=!st.info;
-  $('#tut-bar').style.width=(T_.i/TUT.length*100)+'%';
+  $('#tut-bar').style.width=(T_.i/TUTL.length*100)+'%';
 }
 function tutOnHit(p,it,r,isServe){
-  const T_=S.tut,st=TUT[T_.i];if(!st||T_.ok||st.info||st.type==='move')return;
+  const T_=S.tut,st=TUTL[T_.i];if(!st||T_.ok||st.info||st.type==='move')return;
   if(st.type==='serve'){if(isServe){tutSuccess()}return}
   if(isServe)return;
   if(st.goal(it,r)){T_.n++;if(T_.n>=(st.need||1))tutSuccess();else{T_.msg='Good! One more.';tutRender()}}
@@ -1709,7 +1920,7 @@ function tutDead(reason,faulter){
   }
 }
 function tutUpdate(dt){
-  const T_=S.tut,st=TUT[T_.i];if(!st||T_.done)return;
+  const T_=S.tut,st=TUTL[T_.i];if(!st||T_.done)return;
   const p=S.human;
   if(st.type==='move'&&!T_.ok){
     T_.flags.moved+=Math.hypot(p.u-T_.last.u,p.v-T_.last.v);T_.last={u:p.u,v:p.v};
@@ -1742,12 +1953,12 @@ function tutFeed(kind){
   const T_=S.tut;if(!T_.ok){T_.msg=T_.msg&&/Good|Missed|went|Into|Kitchen|That was/.test(T_.msg)?T_.msg:'';tutRender()}
 }
 function tutFinish(){
-  const T_=S.tut;T_.done=true;T_.i=TUT.length-1;
+  const T_=S.tut;T_.done=true;T_.i=TUTL.length-1;
   store.set('tutDone',true);
   parkBall();S.phase='tutwait';
   $('#tut-count').textContent='Tutorial complete';
-  $('#tut-title').textContent='You know every shot';
-  $('#tut-text').innerHTML=`Nice work. The Pause menu keeps your controls and a list of all the combos. Ready for a real match?`;
+  $('#tut-title').textContent=cfg.advKeys?'You know every shot':'You know the basics';
+  $('#tut-text').innerHTML=`Nice work. ${cfg.advKeys?'':'Drop, Flick, Roll, spins and combos are waiting in Controls whenever you want them. '}The Pause menu keeps your controls. Win matches to earn coins for the Shop. Ready for a real match?`;
   $('#tut-prog').textContent='';$('#tut-msg').textContent='';$('#tut-next').hidden=true;$('#tut-skip').hidden=true;
   $('#tut-play').hidden=false;$('#tut-bar').style.width='100%';
 }
@@ -2022,6 +2233,48 @@ const Net=(()=>{
 })();
 
 /* ================= UI ================= */
+/* ================= SHOP ================= */
+let shopCat='paddleD';
+function updCoins(){const e=$('#coins-n');if(e)e.textContent=shopState().coins}
+function equipItem(it,on){
+  const ch=Object.assign(defaultChar(),store.get('char',{}));ch[it.cat]=on?it.id:'none';store.set('char',ch);
+}
+function renderShop(){
+  const st=shopState(),ch=Object.assign(defaultChar(),store.get('char',{}));
+  $('#shop-coins').textContent=st.coins;
+  {const bf=buffsOf(ch),q=[];if(bf.spd)q.push('+'+pct(bf.spd)+'% speed');if(bf.pw)q.push('+'+pct(bf.pw)+'% power');if(bf.sp)q.push('+'+pct(bf.sp)+'% spin');$('#shop-buffs').textContent='Your equipped gear: '+(q.length?q.join(' · '):'no buffs yet. Buy shoes and a paddle to get stronger.')}
+  $('#shop-tabs').innerHTML=SHOPCATS.map(([k,n])=>`<button data-v="${k}" aria-pressed="${k===shopCat}">${n}</button>`).join('');
+  for(const b of $$('#shop-tabs button'))b.onclick=()=>{shopCat=b.dataset.v;renderShop()};
+  const grid=$('#shop-grid');grid.innerHTML='';
+  const HEAD={power:['Power route','Faster ball. Hits arrive sooner, so opponents have less time.'],spin:['Spin route','More spin. The ball dips, kicks or skids harder off the bounce.'],both:['Power + Spin route','Both buffs together. The best gear in the game, and priced like it.']};
+  let lastR=null;
+  if(shopCat==='shoeD'){const h=document.createElement('p');h.className='shoph';h.innerHTML='Shoe ladder<small>Every pair is faster than the last, from +0.1% up to +10% speed.</small>';grid.appendChild(h)}
+  for(const it of SHOP.filter(i=>i.cat===shopCat)){
+    if(shopCat==='paddleD'&&it.route!==lastR){lastR=it.route;const h=document.createElement('p');h.className='shoph';h.innerHTML=HEAD[it.route][0]+'<small>'+HEAD[it.route][1]+'</small>';grid.appendChild(h)}
+    const own=!!st.owned[it.id],worn=ch[it.cat]===it.id,card=document.createElement('div');
+    card.className='shopc'+(own?' own':'');
+    card.innerHTML=`<canvas width="140" height="180"></canvas><b>${it.name}</b>${statTxt(it)?`<small class="stat">${statTxt(it)}</small>`:''}<small>${own?'Owned':it.price+' coins'}</small><button class="btn${own&&!worn?' ghost':''}"></button>`;
+    const cv=$('canvas',card),c=cv.getContext('2d');
+    drawFigure(c,70,172,22,Object.assign({},ch,{[it.cat]:it.id}),{face:true});
+    const btn=$('button',card);
+    if(!own){
+      const can=st.coins>=it.price;btn.textContent=can?'Buy · '+it.price:'Need '+(it.price-st.coins)+' more';btn.disabled=!can;
+      btn.onclick=()=>{const s2=shopState();if(s2.coins<it.price||s2.owned[it.id])return;s2.coins-=it.price;s2.owned[it.id]=1;store.set('shop',s2);equipItem(it,true);toast('Bought '+it.name,'Equipped. Change it any time in Customize player.','');renderShop()};
+    }else{
+      btn.textContent=worn?'Equipped ✓ (tap to remove)':'Equip';
+      btn.onclick=()=>{equipItem(it,!worn);renderShop()};
+    }
+    grid.appendChild(card);
+  }
+}
+function earnCoins(w){
+  if(!w||S.tut||S.paid)return;S.paid=1;
+  let g;
+  if(S.adv){const c=S.teams[1].score,st=c<=Math.floor(S.target*.3)?3:c<=Math.floor(S.target*.65)?2:1;g=15+Math.floor(S.adv.level/2)+(st-1)*5}
+  else if(S.online)g=30;
+  else g=10+8*Math.max(0,LEVELS.indexOf(cfg.skill));
+  const tot=addCoins(g),el=$('#ov-coins');el.textContent='+'+g+' coins · you have '+tot;el.hidden=false;
+}
 let listening=null,ctrlReturn='menu',draft=null,firstRun=false;
 /* ================= ADVENTURE: 100 levels, each a little harder ================= */
 const ADV_N=100;
@@ -2064,11 +2317,12 @@ function renderAdv(){
 }
 $('#b-adv').onclick=()=>show('adv');
 $('#adv-back').onclick=()=>show('menu');
-const screens=['menu','creator','controls','help','game','adv'];
+const screens=['menu','creator','controls','help','game','adv','shop'];
 function show(v){
   view=v;
   for(const s of screens)$('#scr-'+s).hidden=s!==v;
-  if(v==='menu')renderMenu();
+  if(v==='menu'){renderMenu();updCoins()}
+  if(v==='shop')renderShop();
   if(v==='controls')renderControls();
   if(v==='help')renderHelp();
   if(v==='adv')renderAdv();
@@ -2117,10 +2371,10 @@ function toast(title,sub,tone){
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('on'),1900);
 }
 function renderShots(){
-  const rows=[['serve','Serve'],['drive','Drive'],['drop','Drop'],['smash','Smash'],['lob','Lob'],['flick','Flick'],['roll','Roll']];
+  const rows=[['serve','Serve'],['drive','Drive'],['drop','Drop'],['smash','Smash'],['lob','Lob'],['flick','Flick'],['roll','Roll']].filter(r=>shotOK(r[0]));
   const tg=(id,n)=>`<div class="sh tg" data-k="${id}"><span>${n} <b class="st">OFF</b></span><kbd>${K(id)}</kbd></div>`;
   $('#shots').innerHTML='<div class="ttl">Shots (hold)</div>'+rows.map(([id,n])=>`<div class="sh" data-k="${id}"><span>${n}</span><kbd>${K(id)}</kbd></div>`).join('')+
-    `<div class="sep"></div><div class="ttl">Switches (tap)</div>`+tg('topspin','Topspin')+tg('sidespin','Sidespin')+tg('aimL','Aim left')+tg('aimR','Aim right')+
+    `<div class="sep"></div><div class="ttl">Switches (tap)</div>`+(cfg.advKeys?tg('topspin','Topspin')+tg('sidespin','Sidespin'):'')+tg('aimL','Aim left')+tg('aimR','Aim right')+
     `<div class="sep"></div><div class="ttl">Other</div><div class="sh"><span>Jump</span><kbd>${K('jump')}</kbd></div><div class="sh"><span>Camera</span><kbd>${K('camera')}</kbd></div>`;
 }
 let lastBadge='';
@@ -2159,7 +2413,7 @@ function showOver(){
   $('#ov-stats').innerHTML=`<span><b>${S.stats.longest}</b>longest rally</span><span><b>${S.stats.won}</b>rallies won</span><span><b>${S.stats.lost}</b>rallies lost</span>`;
   $('#ov-again').textContent=w?'Play again':'Try again';
   if(S.online){$('#ov-again').hidden=!S.netHost;$('#ov-again').textContent='Rematch';if(S.netHost)netEv('over',{st:S.stats})}else $('#ov-again').hidden=false;
-  const un=$('#ov-unlock');un.hidden=true;
+  const un=$('#ov-unlock');un.hidden=true;$('#ov-coins').hidden=true;earnCoins(w);
   if(S.adv){
     const L=S.adv.level,p=advProg();S.advWin=w;
     if(w){const c=S.teams[1].score,st=c<=Math.floor(S.target*.3)?3:c<=Math.floor(S.target*.65)?2:1;
@@ -2234,9 +2488,9 @@ function fillSel(id,map,key){
   el.onchange=()=>{cfg[key]=el.value;saveCfg()};
 }
 /* creator */
-const OPTS=[['gender','chip'],['hand','chip'],['skin','sw'],['hairStyle','chip'],['hair','sw'],['top','chip'],['shirt','sw'],['bottom','chip'],['shorts','sw'],['shoes','sw'],['paddle','sw'],['acc','chip']];
-const OPTVALS={gender:['M','F'],hand:['R','L'],skin:PAL.skin,hairStyle:HAIRS,hair:PAL.hair,top:TOPS,bottom:BOTTOMS,shoes:PAL.shoes,shirt:PAL.shirt,shorts:PAL.shorts,paddle:PAL.paddle,acc:ACCS};
-const OPTLAB={M:'Male',F:'Female',R:'Right-handed',L:'Left-handed',tee:'T-shirt',long:'Long sleeve',tank:'Tank',shorts:'Shorts',pants:'Pants',skirt:'Skirt',capri:'Capris'};
+const OPTS=[['gender','chip'],['socks','chip'],['sockC','sw'],['shirtD','dz'],['shoeD','dz'],['paddleD','dz'],['hat','dz'],['glasses','dz'],['hand','chip'],['skin','sw'],['hairStyle','chip'],['hair','sw'],['top','chip'],['shirt','sw'],['bottom','chip'],['shorts','sw'],['shoes','sw'],['paddle','sw'],['acc','chip']];
+const OPTVALS={socks:SOCKS,sockC:PAL.sock,shirtD:[],shoeD:[],paddleD:[],hat:[],glasses:[],gender:['M','F'],hand:['R','L'],skin:PAL.skin,hairStyle:HAIRS,hair:PAL.hair,top:TOPS,bottom:BOTTOMS,shoes:PAL.shoes,shirt:PAL.shirt,shorts:PAL.shorts,paddle:PAL.paddle,acc:ACCS};
+const OPTLAB={none:'None',ankle:'Ankle',crew:'Crew',knee:'Knee',M:'Male',F:'Female',R:'Right-handed',L:'Left-handed',tee:'T-shirt',long:'Long sleeve',tank:'Tank',shorts:'Shorts',pants:'Pants',skirt:'Skirt',capri:'Capris'};
 function openCreator(first){
   firstRun=first;
   draft=Object.assign(defaultChar(),store.get('char',{}));
@@ -2253,12 +2507,13 @@ function drawPreview(){
   drawFigure(c,240,540,68,draft,{face:true});
 }
 function buildCreator(){
+  for(const c of DCATS)OPTVALS[c]=['none',...SHOP.filter(i=>i.cat===c&&owns(i.id)).map(i=>i.id)];
   for(const [k,type] of OPTS){
     const box=$('#o-'+k);box.innerHTML='';
     for(const v of OPTVALS[k]){
       const b=document.createElement('button');
       if(type==='sw'){b.className='sw';b.style.background=v;b.setAttribute('aria-label',k+' '+v)}
-      else{b.className='chip';b.textContent=(k==='hairStyle'?v[0].toUpperCase()+v.slice(1):OPTLAB[v])||v}
+      else{b.className='chip';b.textContent=type==='dz'?(v==='none'?'None':itOf(v).name):(k==='hairStyle'?v[0].toUpperCase()+v.slice(1):OPTLAB[v])||v;if(type==='dz'&&v!=='none'){const sp=document.createElement('i');sp.className='dzs';sp.style.background=designCSS(itOf(v).d);b.prepend(sp)}}
       b.setAttribute('aria-pressed',draft[k]===v);
       b.onclick=()=>{draft[k]=v;if(k==='gender')draft.bottom=v==='M'?'shorts':'skirt';buildCreator()};
       box.appendChild(b);
@@ -2279,14 +2534,17 @@ function buildCreator(){
 function renderControls(){
   const box=$('#binds');let html='',grp='';
   for(const a of ACTIONS){
+    if(!shotOK(a.id))continue;
     if(a.grp){html+=`<h3>${a.grp}</h3>`;grp=a.grp}
     html+=`<div class="bind"><span>${a.label}</span><button class="key${listening===a.id?' listening':''}" data-id="${a.id}">${listening===a.id?'Press a key…':keyName(binds[a.id])}</button></div>`;
   }
   box.innerHTML=html;
+  $('#ct-adv').textContent='Advanced shots: '+(cfg.advKeys?'On':'Off');
+  $('#ct-adv-note').textContent=cfg.advKeys?'Drop, Flick, Roll, Topspin, Sidespin and every combo are on.':'You are playing with the simple controls: Drive, Lob, Smash and aiming. Turn on Advanced shots to add Drop, Flick, Roll, spins and combos.';
   for(const b of $$('.key',box))b.onclick=()=>{listening=b.dataset.id;renderControls()};
 }
 function comboItems(){
-  return [
+  const all=[
     ['Ernie',`Jump + Flick with aim switched to a side. Hit it in the air for a fast, sharp-angle winner down the sideline. Don't land in the kitchen.`,`aim on (${K('aimL')}/${K('aimR')}) + ${K('jump')} + ${K('flick')}`],
     ['Jump smash',`Jump and smash a high ball for a heavy overhead.`,`${K('jump')} + ${K('smash')}`],
     ['Dead drop',`Sidespin switched ON, then a Drop. The ball dies in the kitchen.`,`${K('sidespin')} (on) + ${K('drop')}`],
@@ -2296,17 +2554,19 @@ function comboItems(){
     ['Topspin lob',`Topspin switched ON, then a Lob. Lower, and kicking after the bounce.`,`${K('topspin')} (on) + ${K('lob')}`],
     ['Angle roll',`Roll with aim switched to a side for a sharp cross-court roll.`,`aim on (${K('aimL')}/${K('aimR')}) + ${K('roll')}`]
   ];
+  return cfg.advKeys?all:all.filter(c=>c[0]==='Jump smash');
 }
 function comboHTML(){return comboItems().map(([n,d,k])=>`<div class="combo"><b>${n}</b><span>${d}</span><span><kbd>${k}</kbd></span></div>`).join('')}
 function renderHelp(){
   $('#help-combos').innerHTML=comboHTML()+
-    `<p class="note" style="margin-top:12px"><b>Topspin, sidespin and aim are on/off switches</b>: tap the key once to turn it on (the left panel and a badge show ON), tap again to turn it off. Only one spin can be on at a time, and aim is left, right or off. With aim off the ball goes down the middle. ${K('up')} is shorter and ${K('down')} is deeper. Aiming against the way you are running is harder to keep in. Drops, flicks, rolls and smashes charge fast. Drives, lobs and serves take longer to reach full power.</p>`;
+    (cfg.advKeys?`<p class="note" style="margin-top:12px"><b>Topspin, sidespin and aim are on/off switches</b>: tap the key once to turn it on (the left panel and a badge show ON), tap again to turn it off. Only one spin can be on at a time, and aim is left, right or off. With aim off the ball goes down the middle. ${K('up')} is shorter and ${K('down')} is deeper. Aiming against the way you are running is harder to keep in. Drops, flicks, rolls and smashes charge fast. Drives, lobs and serves take longer to reach full power.</p>`:'<p class="note" style="margin-top:12px"><b>Aim is an on/off switch</b>: tap the key once to turn it on (a badge shows it), tap again to turn it off. With aim off the ball goes down the middle. '+K('up')+' is shorter and '+K('down')+' is deeper. Drives and lobs take longer to reach full power; smashes charge fast. More shots, spins and combos are in <b>Controls</b> under <b>Advanced shots</b>.</p>');
 }
 function renderPauseRef(){
   let html='',grp='';
-  for(const a of ACTIONS){if(a.grp)html+=`<h4>${a.grp}</h4>`;html+=`<div class="bindrow"><span>${a.label}</span><kbd>${K(a.id)}</kbd></div>`}
+  for(const a of ACTIONS){if(!shotOK(a.id))continue;if(a.grp)html+=`<h4>${a.grp}</h4>`;html+=`<div class="bindrow"><span>${a.label}</span><kbd>${K(a.id)}</kbd></div>`}
   $('#pz-ref-controls').innerHTML=html;
   $('#pz-ref-combos').innerHTML=comboHTML();
+  $('#pz-ref-note').innerHTML=cfg.advKeys?'<b>Topspin, sidespin and aim are on/off switches.</b> Tap once to turn on, tap again to turn off.':'<b>Aim is an on/off switch.</b> Tap once to turn it on, tap again to turn it off. Want Drop, Flick, Roll, spins and combos? Open <b>Controls</b> and turn on <b>Advanced shots</b>.';
 }
 
 /* ================= EVENTS ================= */
@@ -2326,10 +2586,11 @@ addEventListener('keydown',e=>{
     if(!a)return;
     e.preventDefault();
     if(e.repeat)return;
+    if(!shotOK(a))return;
     held.add(a);pressedAt[a]=T();onAction(a);netIn();
   }
 });
-addEventListener('keyup',e=>{const a=code2act[e.code];if(a){held.delete(a);onRelease(a);netIn()}});
+addEventListener('keyup',e=>{const a=code2act[e.code];if(a&&shotOK(a)){held.delete(a);onRelease(a);netIn()}});
 addEventListener('blur',()=>{held.clear();if(S&&view==='game'&&!S.paused&&!S.over&&!S.online)togglePause();else netIn()});
 
 $('#m-singles').onclick=()=>{cfg.mode='singles';saveCfg();renderMenu()};
@@ -2338,6 +2599,9 @@ for(const b of $$('#seg-skill button'))b.onclick=()=>{if(LEVELS.indexOf(b.datase
 for(const b of $$('#seg-target button'))b.onclick=()=>{cfg.target=+b.dataset.v;saveCfg();renderMenu()};
 $('#b-play').onclick=()=>startMatch(cfg.mode);
 $('#b-custom').onclick=()=>openCreator(false);
+$('#b-shop').onclick=()=>show('shop');
+$('#shop-back').onclick=()=>show('menu');
+$('#shop-custom').onclick=()=>openCreator(false);
 $('#b-controls').onclick=()=>{ctrlReturn='menu';show('controls')};
 $('#b-help').onclick=()=>show('help');
 $('#b-tut').onclick=()=>startTutorial();
@@ -2349,10 +2613,11 @@ $('#pz-ref-btn').onclick=()=>{renderPauseRef();$('#pz-main').hidden=true;$('#pz-
 $('#pz-ref-back').onclick=()=>{$('#pz-ref').hidden=true;$('#pz-main').hidden=false};
 $('#hp-back').onclick=()=>show('menu');
 $('#ct-back').onclick=()=>{listening=null;show(ctrlReturn)};
+$('#ct-adv').onclick=()=>{cfg.advKeys=!cfg.advKeys;saveCfg();if(!cfg.advKeys&&S){S.spin.top=false;S.spin.side=false}renderControls()};
 $('#bp-wasd').onclick=()=>{Object.assign(binds,{up:'KeyW',down:'KeyS',left:'KeyA',right:'KeyD',aimL:'ArrowLeft',aimR:'ArrowRight'});saveBinds();renderControls()};
 $('#bp-arrows').onclick=()=>{Object.assign(binds,{up:'ArrowUp',down:'ArrowDown',left:'ArrowLeft',right:'ArrowRight',aimL:'KeyA',aimR:'KeyD'});saveBinds();renderControls()};
 $('#bp-reset').onclick=()=>{binds=defaults();saveBinds();renderControls()};
-$('#cr-rand').onclick=()=>{const h=draft.hand,g=draft.gender;Object.assign(draft,randomLook());draft.hand=h;draft.gender=g;buildCreator()};
+$('#cr-rand').onclick=()=>{const h=draft.hand,g=draft.gender;Object.assign(draft,randomLook(true));draft.hand=h;draft.gender=g;buildCreator()};
 $('#cr-save').onclick=()=>{
   draft.name=$('#cr-name').value.trim().slice(0,18)||'Player';
   store.set('char',draft);
